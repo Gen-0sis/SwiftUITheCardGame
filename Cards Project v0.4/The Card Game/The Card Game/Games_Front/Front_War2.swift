@@ -13,14 +13,12 @@ import UIKit
 struct Front_War2: View {
     //@State var back: any View
     
-    @State var begun = false
+    @Binding var begun:Bool
     @State var p1Card: UIImage = UIImage()
     @State var p2Card: UIImage = UIImage()
     @State var cardback: CGImage = UIImage(named: "BluDeck")!.cgImage!
     @State var deckImage: UIImage = UIImage()
-    @State var announcing: Bool = false
     
-    @State var announcements: [String] = []
     
     func loadDeck(){
         if let myImage = UIImage(named: "BluDeck") {
@@ -57,23 +55,11 @@ struct Front_War2: View {
         }
     }
    
-    public func announcement_War(text: String){
-        announcements.append(text)
-    }
     
+    @ViewBuilder
     var body: some View {
         GeometryReader{geometry in
             ZStack{
-                if announcing == true {
-                    VStack{
-                        ForEach(announcements, id: \.self){message in
-                            Text(message)
-                            .frame(width: 100, height: 200)
-                        }
-                    }
-                    
-                }
-                
                 HStack{
                     //ForEach(hand, id: \.self){cards in
                         //Image(uiImage: UIImage(cgImage: cards))
@@ -90,9 +76,10 @@ struct Front_War2: View {
             }
             if !begun{
                 Button{
-                    //RUN WAR METHOD NEEDED
+                    //RUN WAR ALREADY CALLED IN WAR_MANAGER
                     loadDeck()//loading deck
                     begun.toggle()//deletes the begin button, so that multiple decks do not get loaded
+                    
                 }
                 label:{
                     Text("begin")

@@ -1,11 +1,15 @@
 import SwiftUI
 import UIKit
+@MainActor
+public class Back_War: ObservableObject{
+    @Published public var announcements: [String] = []
 
-struct Back_War: View{
-    @State var front: View
-    
-    var body: some View {
+    public func announcement_War(text: String){
+        announcements.append(text)
+        print("PLACEHOLDER FOR ANNOUNCEMENT_WAR " + text)
     }
+
+    
     
     class Card {
         var suit: String = ""
@@ -77,6 +81,11 @@ struct Back_War: View{
     
     class Player {
         var hand: [Card] = []
+        func removeCard(index indexToRemove: Int) -> Card{
+            let tempCard = hand[indexToRemove]
+            hand.remove(at: indexToRemove)
+            return tempCard
+        }
         func deal(numberOfCards numCards: Int = 1, deckToUse deck: Deck) -> [Card] {
             for _ in 1...numCards{
                 let card = deck.removeCard(index: deck.cards.count - 1)
@@ -101,30 +110,37 @@ struct Back_War: View{
     
     enum GameState: String { case ongoing = "ongoing", player0Wins = "player 1 Wins", player1Wins = "player 2 Wins", tie = "tie", warLoop = "warLoop", endOfFunctionError = "endOfFunctionError", warRoundsError = "warRoundsError"}
     
-    
+    @MainActor
     func runGame(players: [Player]) {
-        front.announcement_War(text: "Running game") //NEED UI
-        var battleResult: GameState = .ongoing
-        while checkStatus(players: players) == GameState.ongoing {
-            battleResult = battle(players: players)
+        Task{
+            announcement_War(text: "Running game")
+            var battleResult: GameState = .ongoing
+            while checkStatus(players: players) == GameState.ongoing {
+                battleResult = battle(players: players)
             
-            if battleResult != .ongoing {
-                print("No longer ongoing: \(battleResult.rawValue)") //NEED UI
-                break
+                if battleResult != .ongoing {
+                    announcement_War(text: "No longer ongoing: \(battleResult.rawValue)")
+                    break
+                }
+            
+            
             }
-            
-            
-        }
-        print(players[0].hand.count)
-        print(players[1].hand.count)
-        if battleResult == GameState.player0Wins {
-            print("Player 1 wins.") //NEED UI
             print(players[0].hand.count)
-        } else if battleResult == GameState.player1Wins{
-            print("Player 2 wins.") //NEED UI
             print(players[1].hand.count)
-        } else {
-            print("Error: \(battleResult.rawValue)") //NEED UI
+            if battleResult == GameState.player0Wins {
+                announcement_War(text: "Player 1 wins.")
+                print(players[0].hand.count)
+            }
+            else if battleResult == GameState.player1Wins{
+                announcement_War(text: "Player 2 wins.")
+                print(players[1].hand.count)
+            }
+            else {
+                announcement_War(text: "Error: \(battleResult.rawValue)")
+            }
+            //try? await Task.sleep(nanoseconds: 2000000000)
+            try? await Task.sleep(nanoseconds: 2000000000)
+        
         }
     }
     
@@ -160,69 +176,79 @@ struct Back_War: View{
     
     
     func battle(players: [Player]) -> GameState {
-        print("Battling") //NEED UI
         
-        
-        let firstPlayerRank: Int = players[0].hand[0].rank
-        let secondPlayerRank: Int = players[1].hand[0].rank
-        print("\(firstPlayerRank) vs \(secondPlayerRank)") //NEED UI
-        
-        if firstPlayerRank > secondPlayerRank {
-            print("Player One wins the battle.") //NEED UI
-            moveCards(winnerIndex: 0, players: players)
-            return checkStatus(players: players)
-        }
-        else if secondPlayerRank > firstPlayerRank {
-            print("Player Two wins the battle.") //NEED UI
-            moveCards(winnerIndex: 1, players: players)
-            return checkStatus(players: players)
-        }
-        else if firstPlayerRank == secondPlayerRank {
-            print("War!") //NEED UI
-            var numWars = 1
-            var warStatus = checkWarReady(players: players, numWars: numWars)
-            guard warStatus == GameState.ongoing else {
-                return warStatus
+            announcement_War(text: "Battling")
+            
+            
+            let firstPlayerRank: Int = players[0].hand[0].rank
+            let secondPlayerRank: Int = players[1].hand[0].rank
+            print("\(firstPlayerRank) vs \(secondPlayerRank)") //NEED UI
+            
+            if firstPlayerRank > secondPlayerRank {
+                
+                announcement_War(text: "Player One wins the battle.")
+                moveCards(winnerIndex: 0, players: players)
+                //try? await Task.sleep(nanoseconds: 2000000000)
+                //Thread.sleep(forTimeInterval: 2)
+                return checkStatus(players: players)
             }
-            
-            
-            var warResult = war(players: players, numWars: numWars)
-            
-            
-            
-            while warResult.0 == GameState.warLoop {
-                numWars += 1
-                warStatus = checkWarReady(players: players, numWars: numWars)
+            else if secondPlayerRank > firstPlayerRank {
+                
+                announcement_War(text: "Player Two wins the battle.")
+                moveCards(winnerIndex: 1, players: players)
+                //try? await Task.sleep(nanoseconds: 2000000000)
+                //Thread.sleep(forTimeInterval: 2)
+                return checkStatus(players: players)
+            }
+            else if firstPlayerRank == secondPlayerRank {
+                announcement_War(text: "War!")
+                var numWars = 1
+                var warStatus = checkWarReady(players: players, numWars: numWars)
                 guard warStatus == GameState.ongoing else {
                     return warStatus
                 }
-                warResult = war(players: players, numWars: numWars)
-            }
-            
-            let rounds = warResult.1; let winner = warResult.0
-            guard rounds > 0 else {
-                return .warRoundsError
-            }
-            
-            
-            let totalSpoils = Array(players[0].hand[0..<rounds*4]) + Array(players[1].hand[0..<rounds*4])
-            
-            
-            if winner == GameState.player0Wins {
                 
-                players[0].hand.append(contentsOf: totalSpoils)
+                
+                var warResult = war(players: players, numWars: numWars)
+                
+                
+                
+                while warResult.0 == GameState.warLoop {
+                    numWars += 1
+                    warStatus = checkWarReady(players: players, numWars: numWars)
+                    guard warStatus == GameState.ongoing else {
+                        return warStatus
+                    }
+                    warResult = war(players: players, numWars: numWars)
+                }
+                
+                let rounds = warResult.1; let winner = warResult.0
+                guard rounds > 0 else {
+                    return .warRoundsError
+                }
+                
+                let totalSpoils = Array(players[0].hand[0..<rounds*4]) + Array(players[1].hand[0..<rounds*4])
+                
                 players[1].hand.removeSubrange(0..<rounds*4)
                 players[0].hand.removeSubrange(0..<rounds*4)
-            } else {
-                players[1].hand.append(contentsOf: totalSpoils)
-                players[0].hand.removeSubrange(0..<rounds*4)
-                players[1].hand.removeSubrange(0..<rounds*4)
+                
+                
+                if winner == GameState.player0Wins {
+                    //Must append the total spoils and remove the half contributed by both players
+                    players[0].hand.append(contentsOf: totalSpoils)
+                    players[0].hand.append(players[0].removeCard(index:0))
+                } else {
+                    players[1].hand.append(contentsOf: totalSpoils)
+                    players[1].hand.append(players[1].removeCard(index:0))
+                }
+                
+            
+                return checkStatus(players: players)
+                
             }
-            return checkStatus(players: players)
             
-            
-        }
-        return .endOfFunctionError
+            return .endOfFunctionError
+        
         
     }
     
@@ -232,18 +258,18 @@ struct Back_War: View{
         let numCards = numWars*4
         let firstPlayerRank: Int = players[0].hand[numCards].rank
         let secondPlayerRank: Int = players[1].hand[numCards].rank
-        print("\(firstPlayerRank) vs \(secondPlayerRank)") //NEED UI
+        announcement_War(text:"\(firstPlayerRank) vs \(secondPlayerRank)") //NEED UI
         if firstPlayerRank > secondPlayerRank {
-            print("Player One wins the war.") //NEED UI
-            print(numWars)
+            announcement_War(text: "Player One wins the war.") //NEED UI
+            //print(numWars)
             return (.player0Wins, numWars)
         }
         else if secondPlayerRank > firstPlayerRank {
-            print("Player Two wins the war.") //NEED UI
+            announcement_War(text: "Player Two wins the war.") //NEED UI
             return (.player1Wins, numWars)
         }
         else if firstPlayerRank == secondPlayerRank {
-            print("Loop!") //NEED UI
+            announcement_War(text: "Loop!") //NEED UI
             return (.warLoop, numWars)
         }
         return (.warRoundsError, 0)

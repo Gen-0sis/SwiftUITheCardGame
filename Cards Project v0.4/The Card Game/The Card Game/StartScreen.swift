@@ -70,6 +70,9 @@ struct StartScreen: View {
                             
                         
                     }
+                    .onAppear{
+                            print("game loaded")
+                    }
                     .position(x:geometry.size.width/2,y:geometry.size.height/2)
                 }
                 
