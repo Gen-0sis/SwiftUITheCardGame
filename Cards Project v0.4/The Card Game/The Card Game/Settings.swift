@@ -1,4 +1,3 @@
-
 import SwiftUI
 
 struct Settings: View{
@@ -12,22 +11,18 @@ struct Settings: View{
             MainMenu(evil: EVIL)
         }
         else {
-            
             GeometryReader{geometry in
-                
                 ZStack (alignment: .bottomTrailing){
                     
                     Image("TitleScreen")
                         .colorMultiply(EVIL ? .black : .gray)
                         .frame(width: geometry.size.width, height: geometry.size.height)
                         .position(x:geometry.size.width/2,y:geometry.size.height/2)
-                    
                     Rectangle()
                         .fill(EVIL ? .black : .gray)
                         .ignoresSafeArea()
                         .frame(width: geometry.size.width-100, height: geometry.size.height-100)
                         .position(x:geometry.size.width/2,y:geometry.size.height/2)
-                    
                     VStack {
                         Text("Settings")
                             .foregroundColor(EVIL ? .red : .white)
@@ -54,12 +49,9 @@ struct Settings: View{
                                 .colorMultiply(EVIL ? .red : .cyan)
                                 .frame(width: 100, height: 100)
                         }
-                        
                     }.position(x:50,y:50)
                 }
-                
             }
         }
     }
 }
-
