@@ -1,11 +1,16 @@
 import SwiftUI
 import UIKit
+
 @MainActor
 public class Back_War: ObservableObject{
     @Published public var announcements: [String] = []
     @Published public var ended: Bool = false
     @Published public var winner: String = ""
     @Published public var turns: Int = 0
+    
+    @Published public var p1_hand: Int = 0
+    @Published public var p2_hand: Int = 0
+    
     public func announcement_War(text: String){
         announcements.append(text)
     }
@@ -111,12 +116,14 @@ public class Back_War: ObservableObject{
             while checkStatus(players: players) == GameState.ongoing {
                 battleResult = battle(players: players)
                 turns += 1
-                //try? await Task.sleep(nanoseconds: 3000000000)
+                try? await Task.sleep(nanoseconds: 3000000000) //THE DELAY THAT MUST EVENTUALLY BE REPLACED WITH INPUT
+                
                 if battleResult != .ongoing {
                     announcement_War(text: "No longer ongoing: \(battleResult.rawValue)")
                     break
                 }
             }
+            
             print(players[0].hand.count)
             print(players[1].hand.count)
             if battleResult == GameState.player0Wins {
@@ -171,6 +178,7 @@ public class Back_War: ObservableObject{
             let firstPlayerRank: Int = players[0].hand[0].rank
             let secondPlayerRank: Int = players[1].hand[0].rank
             announcement_War(text: "\(firstPlayerRank) vs \(secondPlayerRank)") //NEED UI
+            announcement_War(text: "\(players[0].hand[0].suit) " + "\(players[1].hand[0].suit)")
             
             if firstPlayerRank > secondPlayerRank {
                 announcement_War(text: "Player One wins the battle.")

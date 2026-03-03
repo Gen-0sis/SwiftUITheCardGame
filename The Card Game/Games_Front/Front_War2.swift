@@ -1,24 +1,18 @@
-//
-//  Front_War2.swift
-//  The Card Game
-//
-//  Created by user943335 on 2/2/26.
-//
-
-
 import SwiftUI
 import UIKit
 
-
 struct Front_War2: View {
-    //@State var back: any View
-    
     @Binding var begun:Bool
+    
+    //@Binding var p1CardData: String
+    //@Binding var p2CardData: String
+    
+    
     @State var p1Card: UIImage = UIImage()
     @State var p2Card: UIImage = UIImage()
+    
     @State var cardback: CGImage = UIImage(named: "BluDeck")!.cgImage!
     @State var deckImage: UIImage = UIImage()
-    
     
     func loadDeck(){
         if let myImage = UIImage(named: "BluDeck") {
@@ -39,16 +33,22 @@ struct Front_War2: View {
         }
     }
     
-    public func createCard(xpos:  CGFloat, ypos: CGFloat){
+    
+     public func createCard(xpos:  CGFloat, ypos: CGFloat, player: Int){
         if deckImage != UIImage() {
             let scale = deckImage.scale
             let xinterval = ((deckImage.size.width)/14) //the width of each card
             let yinterval = ((deckImage.size.height)/4) //the height of each card
-            let xval = (scale*xinterval * (xpos-1)) //+ (0.5 * xinterval)
-            let yval = (scale*yinterval * (ypos-1)) // + (0.5 * yinterval)
+            let xval = (scale*xinterval * (xpos-1))
+            let yval = (scale*yinterval * (ypos-1))
             let rect = CGRect(x: xval,y: yval, width: (scale*xinterval), height: (scale*yinterval))
             
-            print("added a card to designated player")
+            if player == 1{
+                p1Card = UIImage(cgImage: (deckImage.cgImage?.cropping(to: rect))!)
+                return
+            }
+            p2Card = UIImage(cgImage: (deckImage.cgImage?.cropping(to: rect))!)
+            return
         }
         else{
             print("failed to load deck")
@@ -61,28 +61,23 @@ struct Front_War2: View {
         GeometryReader{geometry in
             ZStack{
                 HStack{
-                    //ForEach(hand, id: \.self){cards in
-                        //Image(uiImage: UIImage(cgImage: cards))
-                         //   .resizable()
-                           // .frame(width: 100, height: 200)
-                    //}
+                    Image(uiImage: p1Card)
+                    Image(uiImage: p2Card)
                 }
-                .position(x: geometry.size.width/2, y: geometry.size.height/2)
                 .frame(width: 300, height: 300)
                 .scaledToFit()
                 .onAppear(){
-                    //print("generating a hstack of the cards for first player's hand")//tests displaying a player's hand created via "createCard()"
+                    
                 }
             }
             if !begun{
                 Button{
-                    //RUN WAR ALREADY CALLED IN WAR_MANAGER
-                    loadDeck()//loading deck
-                    begun.toggle()//deletes the begin button, so that multiple decks do not get loaded
-                    
+                    loadDeck()
+                    begun.toggle()
                 }
                 label:{
                     Text("begin")
+                        .position(x: geometry.size.width/2, y: geometry.size.height/2)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .background(.cyan)
                         .foregroundColor(.white)
