@@ -1,8 +1,9 @@
 import SwiftUI
 import UIKit
 
-struct Front_War2: View {
-    @Binding var begun:Bool
+@MainActor
+public class Front_War2: ObservableObject{
+    @Published var begun:Bool = false
     
     //@Binding var p1CardData: String
     //@Binding var p2CardData: String
@@ -22,10 +23,12 @@ struct Front_War2: View {
             let scale = myImage.scale
             let xinterval = ((myImage.size.width)/14) //the width of each card
             let yinterval = ((myImage.size.height)/4) //the height of each card
-            let xval = (scale*xinterval * (14-1)) //+ (0.5 * xinterval)
-            let yval = (scale*yinterval * (3-1)) // + (0.5 * yinterval)
-            let rect = CGRect(x: xval,y: yval, width: (scale*xinterval), height: (scale*yinterval))
+            let xval = (scale * xinterval * (14-1)) //+ (0.5 * xinterval)
+            let yval = (scale * yinterval * (3-1)) // + (0.5 * yinterval)
+            let rect = CGRect(x: xval,y: yval, width: (scale * xinterval), height: (scale * yinterval))
             cardback = ((myImage.cgImage?.cropping(to: rect))!)
+            p1Card = UIImage(cgImage: cardback)
+            p2Card = UIImage(cgImage: cardback)
             print("cardback loaded successfullly")
         }
         else{
@@ -54,30 +57,39 @@ struct Front_War2: View {
             print("failed to load deck")
         }
     }
-   
     
-    @ViewBuilder
+    public func toggleBegun(){
+        begun.toggle()
+    }
+    
+    
+    //@MainActor
     var body: some View {
         GeometryReader{geometry in
-            ZStack{
-                HStack{
-                    Image(uiImage: p1Card)
-                    Image(uiImage: p2Card)
-                }
-                .frame(width: 300, height: 300)
-                .scaledToFit()
-                .onAppear(){
-                    
+            if (self.begun){
+                ZStack{
+                    HStack{
+                        Image(uiImage: self.p1Card)
+                        Image(uiImage: self.p2Card)
+                    }
+                    .frame(width: 300, height: 300)
+                    .scaledToFit()
+                    .onAppear(){
+                        print("game frontend starts")
+                    }
                 }
             }
-            if !begun{
+            
+            if (!(self.begun)){
                 Button{
-                    loadDeck()
-                    begun.toggle()
+                    print("clicked")
+                    self.loadDeck()
+                    self.toggleBegun()
+                    print(self.begun)
                 }
                 label:{
                     Text("begin")
-                        .position(x: geometry.size.width/2, y: geometry.size.height/2)
+                        //.position(x: geometry.size.width/2, y: geometry.size.height/2)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .background(.cyan)
                         .foregroundColor(.white)

@@ -262,8 +262,5 @@ public class Back_War: ObservableObject{
         
         
         runGame(players: players)
-        
-        
     }
-    //there used to be a "main()" here to run the program
 }
